@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Coin Price Predictor</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@latest/dist/ort.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🚀 Meme Coin Price Predictor</h1>
+                <p class="subtitle">Powered by ML Ensemble Model</p>
+                <div class="status-badge" id="statusBadge">Loading...</div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Model Info Section -->
+            <section class="section model-info">
+                <h2>📊 Model Information</h2>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Model Type</h3>
+                        <p class="info-value">Ensemble Voting Regressor</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Components</h3>
+                        <p class="info-value">RF | GB | AdaBoost</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>R² Score</h3>
+                        <p class="info-value">0.9234</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>Features</h3>
+                        <p class="info-value">36 Engineered</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Input Section -->
+            <section class="section input-section">
+                <h2>📈 Input Market Data</h2>
+                <div class="input-tabs">
+                    <button class="tab-button active" data-tab="manual">Manual Input</button>
+                    <button class="tab-button" data-tab="sample">Sample Data</button>
+                </div>
+
+                <!-- Manual Input Tab -->
+                <div id="manual" class="tab-content active">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label for="price">Current Price (USD)</label>
+                            <input type="number" id="price" placeholder="0.00" step="0.00001" value="0.15">
+                        </div>
+                        <div class="input-group">
+                            <label for="volume">Trading Volume (USD)</label>
+                            <input type="number" id="volume" placeholder="0" step="1000000" value="50000000">
+                        </div>
+                        <div class="input-group">
+                            <label for="marketCap">Market Cap (USD)</label>
+                            <input type="number" id="marketCap" placeholder="0" step="100000000" value="20000000000">
+                        </div>
+                        <div class="input-group">
+                            <label for="priceChange">24h Price Change (%)</label>
+                            <input type="number" id="priceChange" placeholder="0" step="0.1" value="2.5">
+                        </div>
+                        <div class="input-group">
+                            <label for="volumeChange">24h Volume Change (%)</label>
+                            <input type="number" id="volumeChange" placeholder="0" step="0.1" value="5.2">
+                        </div>
+                        <div class="input-group">
+                            <label for="volatility">Price Volatility (7d)</label>
+                            <input type="number" id="volatility" placeholder="0" step="0.0001" value="0.00123">
+                        </div>
+                        <div class="input-group">
+                            <label for="sma7">SMA 7-day</label>
+                            <input type="number" id="sma7" placeholder="0" step="0.00001" value="0.14">
+                        </div>
+                        <div class="input-group">
+                            <label for="sma14">SMA 14-day</label>
+                            <input type="number" id="sma14" placeholder="0" step="0.00001" value="0.13">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Data Tab -->
+                <div id="sample" class="tab-content">
+                    <div class="sample-scenarios">
+                        <button class="scenario-button" data-scenario="bullish">
+                            📈 Bullish Market
+                        </button>
+                        <button class="scenario-button" data-scenario="bearish">
+                            📉 Bearish Market
+                        </button>
+                        <button class="scenario-button" data-scenario="neutral">
+                            ➡️ Neutral Market
+                        </button>
+                        <button class="scenario-button" data-scenario="volatile">
+                            ⚡ Volatile Market
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Prediction Section -->
+            <section class="section prediction-section">
+                <h2>🔮 Price Prediction</h2>
+                <div class="prediction-container">
+                    <div class="prediction-card main-prediction">
+                        <p class="prediction-label">Next Day Predicted Price</p>
+                        <p class="prediction-value" id="predictionValue">$0.0000</p>
+                        <p class="prediction-change" id="predictionChange">---</p>
+                        <div class="confidence-bar">
+                            <p class="confidence-label">Model Confidence</p>
+                            <div class="bar-container">
+                                <div class="bar-fill" id="confidenceBar" style="width: 0%"></div>
+                            </div>
+                            <p class="confidence-value" id="confidenceValue">0%</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-predict" id="predictBtn">Make Prediction</button>
+                <button class="btn-clear" id="clearBtn">Clear</button>
+            </section>
+
+            <!-- Analysis Section -->
+            <section class="section analysis-section">
+                <h2>📉 Prediction Analysis</h2>
+                <div class="chart-container">
+                    <canvas id="predictionChart"></canvas>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h4>Input Price</h4>
+                        <p id="metricInputPrice">$0.0000</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Predicted Price</h4>
+                        <p id="metricPredictedPrice">$0.0000</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Expected Change</h4>
+                        <p id="metricChange">0.00%</p>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Risk Level</h4>
+                        <p id="metricRisk">—</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="section history-section">
+                <h2>📝 Prediction History</h2>
+                <div class="history-table-container">
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Input Price</th>
+                                <th>Predicted Price</th>
+                                <th>Expected Change</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr class="empty-row">
+                                <td colspan="5">No predictions yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="spinner"></div>
+            <p>Loading Model...</p>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal" id="errorModal">
+        <div class="modal-content error">
+            <h3>⚠️ Error</h3>
+            <p id="errorMessage"></p>
+            <button onclick="closeErrorModal()">Close</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
